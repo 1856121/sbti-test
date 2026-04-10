@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI 人格测试 - MBTI已经过时，SBTI来了</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 首页 */
+        .home-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .home-page h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .home-page .subtitle {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .home-page .tips {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .mirror-links {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .mirror-links a {
+            color: #4d96ff;
+            text-decoration: none;
+        }
+
+        /* 测试页面 */
+        .test-page {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .question-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.1);
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(102, 126, 234, 0.6);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        /* 结果页面 */
+        .result-page {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .result-header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .result-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .result-avatar svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .result-main-type {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 4px;
+        }
+
+        .result-type-name {
+            font-size: 24px;
+            color: #ffd93d;
+            margin-bottom: 15px;
+        }
+
+        .result-match {
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .result-match .percent {
+            color: #6bcb77;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .result-note {
+            font-size: 14px;
+            color: #888;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 0 20px 20px;
+            line-height: 1.6;
+        }
+
+        .result-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-section h3 {
+            font-size: 16px;
+            color: #4d96ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .dimension-item {
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .dimension-name {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .dimension-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 5px;
+            overflow: hidden;
+        }
+
+        .dimension-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .dimension-score {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffd93d;
+        }
+
+        .warning-text {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .author-text {
+            font-size: 13px;
+            color: #aaa;
+            padding: 15px;
+            line-height: 1.8;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin: 15px 20px;
+        }
+
+        .author-text strong {
+            color: #ff6b6b;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .home-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .home-page h1 {
+                font-size: 26px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .result-main-type {
+                font-size: 36px;
+            }
+
+            .result-avatar {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .dimensions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div class="home-page" id="homePage">
+            <div class="logo">🌀</div>
+            <h1>SBTI 人格测试</h1>
+            <p class="subtitle">MBTI已经过时，SBTI来了。</p>
+            <div class="tips">💡 点不动按钮就是还没加载好，啥时候不转圈了或者进度条到头了再点点</div>
+            <button class="start-btn" onclick="startTest()">开始测试</button>
+            <div class="mirror-links">
+                分流1: <a href="#">备用链接1</a> | 
+                分流2: <a href="#">备用链接2</a>
+            </div>
+        </div>
+
+        <!-- 测试页面 -->
+        <div class="test-page" id="testPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text"><span id="currentQ">0</span> / <span id="totalQ">31</span></div>
+            <div class="question-container">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="options"></div>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="result-page" id="resultPage">
+            <div class="result-header fade-in">
+                <div class="result-avatar" id="resultAvatar"></div>
+                <div class="result-main-type" id="resultType"></div>
+                <div class="result-type-name" id="resultName"></div>
+                <div class="result-match">匹配度 <span class="percent" id="matchPercent"></span></div>
+            </div>
+            
+            <div class="result-note fade-in" id="resultNote"></div>
+            
+            <div class="result-section fade-in">
+                <h3>📊 十五维度评分</h3>
+                <div class="dimensions-grid" id="dimensionsGrid"></div>
+            </div>
+            
+            <div class="warning-text fade-in">
+                ⚠️ 本测试仅供娱乐，别拿它当诊断、面试、相亲、分手、招魂、算命或人生判决书。
+            </div>
+            
+            <div class="author-text fade-in">
+                本测试是对原版SBTI的致敬模仿，纯属娱乐恶搞。<br>
+                原作者：<strong>B站@蛆肉儿串儿</strong>（UID417038183）<br>
+                初衷是劝诫一位爱喝酒的朋友戒酒。
+            </div>
+            
+            <div class="action-btns fade-in">
+                <button class="action-btn restart-btn" onclick="restartTest()">重新测试</button>
+                <button class="action-btn home-btn" onclick="goHome()">回到首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SVG 图标生成函数
+        const icons = {
+            // 躺平大师 - 躺着的小人
+            layingDown: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="25" cy="60" r="12" fill="${color}"/>
+                <ellipse cx="25" cy="60" rx="12" ry="8" fill="${color}" opacity="0.3"/>
+                <rect x="35" y="55" width="40" height="12" rx="6" fill="${color}"/>
+                <line x1="40" y1="55" x2="40" y2="70" stroke="${color}" stroke-width="3"/>
+                <line x1="55" y1="55" x2="55" y2="70" stroke="${color}" stroke-width="3"/>
+                <line x1="70" y1="55" x2="70" y2="70" stroke="${color}" stroke-width="3"/>
+                <line x1="38" y1="67" x2="30" y2="80" stroke="${color}" stroke-width="3"/>
+                <line x1="58" y1="67" x2="66" y2="80" stroke="${color}" stroke-width="3"/>
+                <text x="50" y="95" text-anchor="middle" fill="${color}" font-size="10" opacity="0.6">zzZ</text>
+            </svg>`,
+            
+            // 卷王之王 - 奔跑的人
+            running: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="25" r="12" fill="${color}"/>
+                <path d="M 45 40 Q 35 55 25 70" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M 55 45 Q 65 55 75 50" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M 45 40 Q 55 50 50 65" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M 55 45 Q 45 55 55 70" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <circle cx="75" cy="20" r="8" fill="${color}" opacity="0.5"/>
+                <circle cx="85" cy="15" r="5" fill="${color}" opacity="0.3"/>
+                <path d="M 10 85 L 20 75 L 30 85" stroke="${color}" stroke-width="2" fill="none" opacity="0.4"/>
+                <path d="M 50 85 L 60 75 L 70 85" stroke="${color}" stroke-width="2" fill="none" opacity="0.4"/>
+            </svg>`,
+            
+            // 社交天花板 - 发光太阳
+            sun: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="22" fill="${color}"/>
+                <circle cx="50" cy="50" r="28" fill="${color}" opacity="0.3"/>
+                <g stroke="${color}" stroke-width="4" stroke-linecap="round">
+                    <line x1="50" y1="8" x2="50" y2="20"/>
+                    <line x1="50" y1="80" x2="50" y2="92"/>
+                    <line x1="8" y1="50" x2="20" y2="50"/>
+                    <line x1="80" y1="50" x2="92" y2="50"/>
+                    <line x1="20" y1="20" x2="28" y2="28"/>
+                    <line x1="72" y1="72" x2="80" y2="80"/>
+                    <line x1="80" y1="20" x2="72" y2="28"/>
+                    <line x1="28" y1="72" x2="20" y2="80"/>
+                </g>
+                <circle cx="42" cy="45" r="3" fill="#fff" opacity="0.8"/>
+                <circle cx="58" cy="45" r="3" fill="#fff" opacity="0.8"/>
+                <path d="M 42 58 Q 50 65 58 58" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`,
+            
+            // 人间清醒 - 冰块/冷静
+            ice: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,10 80,30 80,70 50,90 20,70 20,30" fill="${color}" opacity="0.8"/>
+                <polygon points="50,20 70,35 70,65 50,80 30,65 30,35" fill="${color}"/>
+                <line x1="30" y1="35" x2="50" y2="50" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <line x1="70" y1="35" x2="50" y2="50" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <line x1="50" y1="50" x2="50" y2="80" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <circle cx="42" cy="42" r="4" fill="#fff" opacity="0.7"/>
+                <circle cx="58" cy="42" r="4" fill="#fff" opacity="0.7"/>
+                <rect x="38" y="55" width="24" height="3" rx="1" fill="#fff" opacity="0.6"/>
+            </svg>`,
+            
+            // 佛系养生 - 打坐小人
+            meditating: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="30" r="14" fill="${color}"/>
+                <ellipse cx="50" cy="60" rx="20" ry="15" fill="${color}"/>
+                <ellipse cx="50" cy="60" rx="30" ry="8" fill="${color}" opacity="0.3"/>
+                <circle cx="44" cy="27" r="2" fill="#fff"/>
+                <circle cx="56" cy="27" r="2" fill="#fff"/>
+                <path d="M 45 35 Q 50 38 55 35" stroke="#fff" stroke-width="2" fill="none"/>
+                <path d="M 20 75 Q 15 85 25 85" stroke="${color}" stroke-width="6" fill="none"/>
+                <path d="M 80 75 Q 85 85 75 85" stroke="${color}" stroke-width="6" fill="none"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="${color}" stroke-width="2" opacity="0.2" stroke-dasharray="5,5"/>
+            </svg>`,
+            
+            // 情感垃圾桶 - 垃圾桶
+            trash: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="25" y="35" width="50" height="50" rx="5" fill="${color}"/>
+                <rect x="20" y="25" width="60" height="12" rx="3" fill="${color}"/>
+                <rect x="40" y="15" width="20" height="12" rx="2" fill="${color}" opacity="0.7"/>
+                <line x1="35" y1="45" x2="35" y2="75" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                <line x1="50" y1="45" x2="50" y2="75" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                <line x1="65" y1="45" x2="65" y2="75" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                <circle cx="50" cy="90" r="5" fill="${color}" opacity="0.4"/>
+                <circle cx="50" cy="90" r="8" fill="${color}" opacity="0.2"/>
+            </svg>`,
+            
+            // 独行侠 - 月亮
+            moon: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 60 15 A 35 35 0 1 0 60 85 A 28 28 0 1 1 60 15" fill="${color}"/>
+                <circle cx="35" cy="40" r="3" fill="${color}" opacity="0.4"/>
+                <circle cx="25" cy="55" r="2" fill="${color}" opacity="0.3"/>
+                <circle cx="40" cy="65" r="2" fill="${color}" opacity="0.3"/>
+                <circle cx="20" cy="35" r="1.5" fill="${color}" opacity="0.2"/>
+            </svg>`,
+            
+            // 魅力四射 - 星星
+            star: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,10 58,35 85,35 63,52 72,80 50,62 28,80 37,52 15,35 42,35" fill="${color}"/>
+                <polygon points="50,20 56,38 75,38 60,50 66,70 50,58 34,70 40,50 25,38 44,38" fill="${color}" opacity="0.7"/>
+                <circle cx="50" cy="45" r="8" fill="#fff" opacity="0.3"/>
+                <circle cx="46" cy="42" r="2" fill="#fff"/>
+                <circle cx="54" cy="42" r="2" fill="#fff"/>
+                <path d="M 45 52 Q 50 56 55 52" stroke="#fff" stroke-width="2" fill="none"/>
+            </svg>`,
+            
+            // 焦虑症晚期 - 紧张表情
+            anxious: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="${color}"/>
+                <ellipse cx="50" cy="50" rx="40" ry="40" fill="${color}" opacity="0.3"/>
+                <circle cx="35" cy="40" r="8" fill="#fff"/>
+                <circle cx="65" cy="40" r="8" fill="#fff"/>
+                <circle cx="35" cy="40" r="4" fill="#000"/>
+                <circle cx="65" cy="40" r="4" fill="#000"/>
+                <ellipse cx="50" cy="70" rx="15" ry="8" fill="#fff" opacity="0.8"/>
+                <path d="M 25 25 L 35 35" stroke="${color}" stroke-width="3"/>
+                <path d="M 75 25 L 65 35" stroke="${color}" stroke-width="3"/>
+                <path d="M 20 50 L 28 50" stroke="${color}" stroke-width="2" opacity="0.5"/>
+                <path d="M 72 50 L 80 50" stroke="${color}" stroke-width="2" opacity="0.5"/>
+                <path d="M 30 80 Q 40 75 50 80 Q 60 75 70 80" stroke="${color}" stroke-width="2" fill="none" opacity="0.5"/>
+            </svg>`,
+            
+            // 咸鱼一条 - 咸鱼
+            saltedFish: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="55" rx="40" ry="20" fill="${color}"/>
+                <path d="M 85 55 Q 95 55 95 45 Q 95 35 85 35 L 80 40" fill="${color}"/>
+                <circle cx="30" cy="50" r="4" fill="#000" opacity="0.6"/>
+                <path d="M 40 60 Q 50 65 60 60" stroke="#fff" stroke-width="2" fill="none" opacity="0.5"/>
+                <line x1="25" y1="40" x2="35" y2="35" stroke="${color}" stroke-width="2"/>
+                <line x1="25" y1="70" x2="35" y2="75" stroke="${color}" stroke-width="2"/>
+                <text x="50" y="90" text-anchor="middle" fill="${color}" font-size="10" opacity="0.6">翻身中...</text>
+            </svg>`,
+            
+            // 工具人 - 扳手
+            wrench: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 30 70 L 60 40 L 70 50 L 40 80 Q 25 85 20 70 Q 15 55 30 50 Q 40 45 45 55 L 35 65 Q 30 70 30 70" fill="${color}"/>
+                <circle cx="65" cy="35" r="12" fill="none" stroke="${color}" stroke-width="8"/>
+                <rect x="15" y="55" width="20" height="15" rx="3" fill="${color}" opacity="0.6"/>
+                <line x1="20" y1="62" x2="30" y2="62" stroke="#fff" stroke-width="2" opacity="0.4"/>
+            </svg>`,
+            
+            // 快乐傻子 - 傻脸
+            happy: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="${color}"/>
+                <circle cx="35" cy="40" r="6" fill="#fff"/>
+                <circle cx="65" cy="40" r="6" fill="#fff"/>
+                <circle cx="35" cy="40" r="3" fill="#000"/>
+                <circle cx="65" cy="40" r="3" fill="#000"/>
+                <ellipse cx="50" cy="65" rx="18" ry="12" fill="#fff"/>
+                <path d="M 38 63 Q 50 75 62 63" stroke="${color}" stroke-width="3" fill="none"/>
+                <path d="M 20 30 Q 25 25 30 30" stroke="${color}" stroke-width="3" fill="none"/>
+                <path d="M 70 30 Q 75 25 80 30" stroke="${color}" stroke-width="3" fill="none"/>
+            </svg>`,
+            
+            // 氪金大佬 - 钱袋
+            moneyBag: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="65" rx="30" ry="25" fill="${color}"/>
+                <ellipse cx="50" cy="40" rx="20" ry="10" fill="${color}"/>
+                <text x="50" y="72" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">$</text>
+                <path d="M 35 35 Q 30 25 40 20 Q 50 15 50 25" stroke="${color}" stroke-width="4" fill="none"/>
+                <path d="M 65 35 Q 70 25 60 20 Q 50 15 50 25" stroke="${color}" stroke-width="4" fill="none"/>
+                <circle cx="75" cy="25" r="8" fill="${color}" opacity="0.5"/>
+                <circle cx="80" cy="35" r="5" fill="${color}" opacity="0.3"/>
+            </svg>`,
+            
+            // 抠门艺术家 - 存钱罐
+            piggyBank: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="60" rx="35" ry="28" fill="${color}"/>
+                <ellipse cx="50" cy="35" rx="18" ry="12" fill="${color}"/>
+                <circle cx="40" cy="55" r="5" fill="#fff" opacity="0.8"/>
+                <circle cx="60" cy="55" r="5" fill="#fff" opacity="0.8"/>
+                <ellipse cx="50" cy="70" rx="8" ry="5" fill="#fff" opacity="0.6"/>
+                <rect x="75" y="50" width="12" height="20" rx="3" fill="${color}" opacity="0.6"/>
+                <line x1="30" y1="45" x2="40" y2="50" stroke="${color}" stroke-width="4"/>
+                <line x1="70" y1="45" x2="60" y2="50" stroke="${color}" stroke-width="4"/>
+                <circle cx="30" cy="80" r="5" fill="${color}" opacity="0.4"/>
+                <circle cx="70" cy="80" r="5" fill="${color}" opacity="0.4"/>
+            </svg>`,
+            
+            // 摆烂达人 - 趴着的人
+            slacking: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="70" rx="35" ry="15" fill="${color}" opacity="0.3"/>
+                <circle cx="30" cy="55" r="10" fill="${color}"/>
+                <rect x="35" y="50" width="35" height="8" rx="4" fill="${color}"/>
+                <rect x="40" y="58" width="25" height="10" rx="3" fill="${color}" opacity="0.7"/>
+                <line x1="38" y1="68" x2="35" y2="80" stroke="${color}" stroke-width="3"/>
+                <line x1="62" y1="68" x2="65" y2="80" stroke="${color}" stroke-width="3"/>
+                <line x1="70" y1="54" x2="80" y2="50" stroke="${color}" stroke-width="3"/>
+                <circle cx="27" cy="52" r="2" fill="#fff"/>
+                <text x="50" y="20" text-anchor="middle" fill="${color}" font-size="12" opacity="0.5">算了</text>
+            </svg>`,
+            
+            // 幽灵选手 - 幽灵
+            ghost: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 25 50 Q 25 20 50 20 Q 75 20 75 50 L 75 80 Q 70 75 65 80 Q 60 85 55 80 Q 50 75 45 80 Q 40 85 35 80 Q 30 75 25 80 Z" fill="${color}"/>
+                <circle cx="38" cy="45" r="6" fill="#fff"/>
+                <circle cx="62" cy="45" r="6" fill="#fff"/>
+                <circle cx="38" cy="45" r="3" fill="#000"/>
+                <circle cx="62" cy="45" r="3" fill="#000"/>
+                <ellipse cx="50" cy="62" rx="8" ry="5" fill="#fff" opacity="0.6"/>
+            </svg>`,
+            
+            // 讨好型人格 - 面具
+            mask: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="50" rx="35" ry="40" fill="${color}"/>
+                <ellipse cx="50" cy="50" rx="30" ry="35" fill="${color}" opacity="0.7"/>
+                <circle cx="35" cy="40" r="10" fill="#fff"/>
+                <circle cx="65" cy="40" r="10" fill="#fff"/>
+                <circle cx="35" cy="40" r="5" fill="#000"/>
+                <circle cx="65" cy="40" r="5" fill="#000"/>
+                <path d="M 35 65 Q 50 75 65 65" stroke="#fff" stroke-width="3" fill="none"/>
+                <path d="M 20 25 Q 25 15 35 20" stroke="${color}" stroke-width="3" fill="none"/>
+                <path d="M 80 25 Q 75 15 65 20" stroke="${color}" stroke-width="3" fill="none"/>
+            </svg>`,
+            
+            // 情绪过山车 - 过山车
+            rollerCoaster: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 5 80 Q 20 20 40 50 Q 50 65 60 40 Q 75 5 95 60" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <circle cx="25" cy="45" r="8" fill="${color}"/>
+                <circle cx="25" cy="42" r="3" fill="#fff"/>
+                <circle cx="25" cy="48" r="2" fill="#fff"/>
+                <circle cx="55" cy="50" r="8" fill="${color}"/>
+                <circle cx="55" cy="47" r="3" fill="#fff"/>
+                <circle cx="55" cy="53" r="2" fill="#fff"/>
+                <circle cx="82" cy="35" r="8" fill="${color}"/>
+                <circle cx="82" cy="32" r="3" fill="#fff"/>
+                <circle cx="82" cy="38" r="2" fill="#fff"/>
+                <rect x="0" y="85" width="100" height="8" rx="2" fill="${color}" opacity="0.3"/>
+            </svg>`,
+            
+            // 问题少年 - 问号
+            question: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="${color}" opacity="0.2"/>
+                <circle cx="50" cy="50" r="30" fill="${color}" opacity="0.3"/>
+                <path d="M 40 35 Q 40 25 50 25 Q 65 25 65 40 Q 65 50 50 55 L 50 65" stroke="${color}" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <circle cx="50" cy="78" r="5" fill="${color}"/>
+                <circle cx="25" cy="30" r="3" fill="${color}" opacity="0.4"/>
+                <circle cx="75" cy="70" r="4" fill="${color}" opacity="0.3"/>
+                <circle cx="80" cy="25" r="2" fill="${color}" opacity="0.2"/>
+            </svg>`,
+            
+            // 完美主义 - 放大镜
+            magnifier: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="45" cy="40" r="28" fill="none" stroke="${color}" stroke-width="8"/>
+                <circle cx="45" cy="40" r="20" fill="${color}" opacity="0.2"/>
+                <line x1="65" y1="60" x2="85" y2="85" stroke="${color}" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="38" cy="33" r="4" fill="#fff" opacity="0.6"/>
+                <path d="M 30 50 L 35 45 L 45 50" stroke="${color}" stroke-width="2" fill="none" opacity="0.5"/>
+            </svg>`,
+            
+            // 吗喽一枚 - 猴子
+            monkey: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="45" r="28" fill="${color}"/>
+                <circle cx="25" cy="40" r="10" fill="${color}"/>
+                <circle cx="75" cy="40" r="10" fill="${color}"/>
+                <circle cx="25" cy="40" r="5" fill="#fff" opacity="0.3"/>
+                <circle cx="75" cy="40" r="5" fill="#fff" opacity="0.3"/>
+                <ellipse cx="50" cy="55" rx="15" ry="12" fill="#fff" opacity="0.8"/>
+                <circle cx="40" cy="40" r="5" fill="#fff"/>
+                <circle cx="60" cy="40" r="5" fill="#fff"/>
+                <circle cx="41" cy="40" r="2.5" fill="#000"/>
+                <circle cx="61" cy="40" r="2.5" fill="#000"/>
+                <ellipse cx="50" cy="55" rx="5" ry="3" fill="${color}"/>
+                <path d="M 42 65 Q 50 72 58 65" stroke="${color}" stroke-width="2" fill="none"/>
+            </svg>`,
+            
+            // 草中之草 - 小草
+            grass: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="85" width="100" height="15" rx="3" fill="${color}" opacity="0.3"/>
+                <path d="M 20 85 Q 15 60 25 40 Q 20 55 30 30 Q 25 50 35 25" stroke="${color}" stroke-width="4" fill="none"/>
+                <path d="M 40 85 Q 38 55 45 35 Q 40 50 50 20 Q 45 45 55 15" stroke="${color}" stroke-width="4" fill="none"/>
+                <path d="M 60 85 Q 58 60 65 45 Q 60 55 70 35" stroke="${color}" stroke-width="4" fill="none"/>
+                <path d="M 80 85 Q 78 65 82 50 Q 80 60 88 45" stroke="${color}" stroke-width="4" fill="none"/>
+                <circle cx="30" cy="30" r="4" fill="${color}" opacity="0.6"/>
+                <circle cx="50" cy="20" r="4" fill="${color}" opacity="0.6"/>
+                <circle cx="70" cy="38" r="3" fill="${color}" opacity="0.5"/>
+            </svg>`,
+            
+            // 卷中卷王 - 火焰
+            flame: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 50 10 Q 70 30 65 50 Q 80 45 75 65 Q 85 70 70 85 Q 60 95 50 95 Q 40 95 30 85 Q 15 70 25 65 Q 20 45 35 50 Q 30 30 50 10 Z" fill="${color}"/>
+                <path d="M 50 30 Q 60 45 55 60 Q 65 55 60 70 Q 65 75 55 82 Q 50 85 45 82 Q 35 75 40 70 Q 35 55 45 60 Q 40 45 50 30 Z" fill="#ffd93d"/>
+                <path d="M 50 50 Q 55 58 52 68 Q 58 65 55 72 Q 50 78 48 72 Q 42 65 48 68 Q 45 58 50 50 Z" fill="#fff" opacity="0.6"/>
+            </svg>`,
+            
+            // 死猪不怕烫 - 猪头
+            pig: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="38" fill="${color}"/>
+                <ellipse cx="50" cy="60" rx="20" ry="15" fill="#ff9999" opacity="0.6"/>
+                <circle cx="42" cy="55" r="4" fill="${color}"/>
+                <circle cx="58" cy="55" r="4" fill="${color}"/>
+                <circle cx="35" cy="40" r="8" fill="#fff" opacity="0.3"/>
+                <circle cx="65" cy="40" r="8" fill="#fff" opacity="0.3"/>
+                <circle cx="35" cy="40" r="4" fill="#fff" opacity="0.5"/>
+                <circle cx="65" cy="40" r="4" fill="#fff" opacity="0.5"/>
+                <path d="M 40 72 Q 50 78 60 72" stroke="${color}" stroke-width="3" fill="none"/>
+                <path d="M 25 30 Q 30 20 40 25" stroke="${color}" stroke-width="4" fill="none"/>
+                <path d="M 75 30 Q 70 20 60 25" stroke="${color}" stroke-width="4" fill="none"/>
+            </svg>`,
+            
+            // 超级粘人 - 磁铁
+            magnet: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 25 30 L 25 70 Q 25 90 50 90 Q 75 90 75 70 L 75 30" stroke="${color}" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <rect x="15" y="20" width="25" height="15" rx="3" fill="${color}"/>
+                <rect x="60" y="20" width="25" height="15" rx="3" fill="${color}"/>
+                <line x1="22" y1="25" x2="33" y2="25" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <line x1="22" y1="30" x2="33" y2="30" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <line x1="67" y1="25" x2="78" y2="25" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <line x1="67" y1="30" x2="78" y2="30" stroke="#fff" stroke-width="2" opacity="0.5"/>
+                <circle cx="50" cy="50" r="8" fill="${color}" opacity="0.3"/>
+                <circle cx="50" cy="50" r="5" fill="${color}" opacity="0.2"/>
+            </svg>`,
+            
+            // 神秘人物 - 魔法球
+            magicBall: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="45" r="35" fill="${color}"/>
+                <circle cx="50" cy="45" r="28" fill="${color}" opacity="0.5"/>
+                <circle cx="50" cy="45" r="20" fill="${color}" opacity="0.3"/>
+                <circle cx="40" cy="35" r="8" fill="#fff" opacity="0.4"/>
+                <circle cx="60" cy="55" r="5" fill="#fff" opacity="0.3"/>
+                <ellipse cx="50" cy="85" rx="25" ry="8" fill="${color}" opacity="0.3"/>
+                <path d="M 30 20 Q 35 10 45 15" stroke="${color}" stroke-width="2" fill="none" opacity="0.5"/>
+                <path d="M 70 25 Q 75 15 65 10" stroke="${color}" stroke-width="2" fill="none" opacity="0.5"/>
+                <circle cx="50" cy="45" r="3" fill="#fff" opacity="0.6"/>
+            </svg>`,
+            
+            // 疯狂社牛 - 奶牛
+            cow: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="55" rx="35" ry="30" fill="${color}"/>
+                <circle cx="30" cy="45" r="15" fill="${color}"/>
+                <circle cx="70" cy="45" r="15" fill="${color}"/>
+                <circle cx="25" cy="30" r="8" fill="${color}" opacity="0.6"/>
+                <circle cx="35" cy="25" r="6" fill="${color}" opacity="0.6"/>
+                <circle cx="65" cy="25" r="6" fill="${color}" opacity="0.6"/>
+                <circle cx="75" cy="30" r="8" fill="${color}" opacity="0.6"/>
+                <ellipse cx="50" cy="65" rx="18" ry="12" fill="#fff"/>
+                <circle cx="40" cy="45" r="5" fill="#fff"/>
+                <circle cx="60" cy="45" r="5" fill="#fff"/>
+                <circle cx="41" cy="44" r="2.5" fill="#000"/>
+                <circle cx="61" cy="44" r="2.5" fill="#000"/>
+                <ellipse cx="50" cy="62" rx="6" ry="4" fill="#ff9999"/>
+                <circle cx="30" cy="60" r="8" fill="${color}" opacity="0.6"/>
+                <circle cx="70" cy="60" r="8" fill="${color}" opacity="0.6"/>
+            </svg>`,
+            
+            // 生活冒险家 - 攀岩
+            climbing: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="80" height="80" rx="5" fill="${color}" opacity="0.2"/>
+                <circle cx="50" cy="30" r="10" fill="${color}"/>
+                <path d="M 40 40 L 35 60 L 45 75" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M 60 40 L 65 55 L 55 70" stroke="${color}" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M 35 40 L 25 50" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M 65 40 L 75 48" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="30" cy="55" r="4" fill="${color}" opacity="0.6"/>
+                <circle cx="70" cy="60" r="4" fill="${color}" opacity="0.6"/>
+                <circle cx="45" cy="80" r="3" fill="${color}" opacity="0.4"/>
+                <circle cx="60" cy="75" r="3" fill="${color}" opacity="0.4"/>
+                <path d="M 15 85 L 25 75 L 35 85" stroke="${color}" stroke-width="2" fill="none" opacity="0.3"/>
+                <path d="M 65 85 L 75 75 L 85 85" stroke="${color}" stroke-width="2" fill="none" opacity="0.3"/>
+            </svg>`,
+            
+            // 孤独患者 - 月亮星星
+            lonely: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="#1a1a2e"/>
+                <circle cx="50" cy="50" r="35" fill="#16213e"/>
+                <path d="M 65 20 A 25 25 0 1 0 65 55 A 20 20 0 1 1 65 20" fill="${color}"/>
+                <polygon points="25,30 28,38 36,38 30,43 32,52 25,47 18,52 20,43 14,38 22,38" fill="${color}" opacity="0.6"/>
+                <polygon points="75,65 77,70 82,70 78,73 79,78 75,75 71,78 72,73 68,70 73,70" fill="${color}" opacity="0.4"/>
+                <circle cx="30" cy="60" r="2" fill="${color}" opacity="0.3"/>
+                <circle cx="70" cy="35" r="2" fill="${color}" opacity="0.3"/>
+            </svg>`,
+            
+            // 尤物本尤 - 皇冠
+            crown: (color) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 15 70 L 20 35 L 35 50 L 50 25 L 65 50 L 80 35 L 85 70 Z" fill="${color}"/>
+                <path d="M 15 70 L 85 70 L 82 80 L 18 80 Z" fill="${color}"/>
+                <circle cx="50" cy="35" r="6" fill="#ffd93d"/>
+                <circle cx="28" cy="48" r="5" fill="#ffd93d"/>
+                <circle cx="72" cy="48" r="5" fill="#ffd93d"/>
+                <circle cx="50" cy="35" r="3" fill="#fff" opacity="0.6"/>
+                <rect x="18" y="72" width="64" height="6" fill="#ffd93d" opacity="0.3"/>
+                <path d="M 20 35 L 25 45" stroke="${color}" stroke-width="2" opacity="0.3"/>
+                <path d="M 80 35 L 75 45" stroke="${color}" stroke-width="2" opacity="0.3"/>
+            </svg>`
+        };
+
+        // 人格类型对应的图标和颜色
+        const personalityAvatars = {
+            "SSCC": { icon: "layingDown", color: "#6c5ce7" },
+            "YYWW": { icon: "running", color: "#e17055" },
+            "HHMM": { icon: "sun", color: "#fdcb6e" },
+            "KKJJ": { icon: "ice", color: "#74b9ff" },
+            "ZZTT": { icon: "meditating", color: "#81ecec" },
+            "CCAA": { icon: "trash", color: "#a29bfe" },
+            "DDSS": { icon: "moon", color: "#636e72" },
+            "WWCC": { icon: "star", color: "#ffeaa7" },
+            "NNYY": { icon: "anxious", color: "#fab1a0" },
+            "TTZZ": { icon: "saltedFish", color: "#dfe6e9" },
+            "GGGG": { icon: "wrench", color: "#b2bec3" },
+            "HHHH": { icon: "happy", color: "#ff7675" },
+            "KKKK": { icon: "moneyBag", color: "#ffd93d" },
+            "JJJJ": { icon: "piggyBank", color: "#fd79a8" },
+            "BBBB": { icon: "slacking", color: "#a4b0be" },
+            "SSSS": { icon: "ghost", color: "#dfe6e9" },
+            "AAAA": { icon: "mask", color: "#fab1a0" },
+            "EEEE": { icon: "rollerCoaster", color: "#e17055" },
+            "QQQQ": { icon: "question", color: "#74b9ff" },
+            "PPPP": { icon: "magnifier", color: "#00b894" },
+            "MMMM": { icon: "monkey", color: "#e67e22" },
+            "SSBB": { icon: "grass", color: "#00b894" },
+            "YYBB": { icon: "flame", color: "#ff6b6b" },
+            "ZZBB": { icon: "pig", color: "#ff9ff3" },
+            "CCCC": { icon: "magnet", color: "#e74c3c" },
+            "XXXX": { icon: "magicBall", color: "#9b59b6" },
+            "FFFF": { icon: "cow", color: "#f5f5f5" },
+            "LLLL": { icon: "climbing", color: "#27ae60" },
+            "DDDD": { icon: "lonely", color: "#34495e" },
+            "UUUU": { icon: "crown", color: "#f39c12" }
+        };
+
+        // SBTI 测试数据 - 31道题，每题3个选项
+        const questions = [
+            {
+                text: "早上起床，第一件事是？",
+                options: [
+                    { text: "睁眼先看手机有多少消息", value: "S" },
+                    { text: "努力回忆昨晚几点睡的", value: "B" },
+                    { text: "翻身继续睡，管他几点", value: "Z" }
+                ]
+            },
+            {
+                text: "在群里看到有人发了一个搞笑视频，你会？",
+                options: [
+                    { text: "秒回一串哈哈哈哈哈哈", value: "H" },
+                    { text: "先收藏，等有空了再笑", value: "D" },
+                    { text: "假装没看到，其实已经笑过了", value: "N" }
+                ]
+            },
+            {
+                text: "同事跟你吐槽老板，你会？",
+                options: [
+                    { text: "跟着一起骂，输出情绪价值", value: "C" },
+                    { text: "默默听着，假装没听懂", value: "S" },
+                    { text: "理性分析，给他提建议", value: "K" }
+                ]
+            },
+            {
+                text: "周末宅家，你更想做？",
+                options: [
+                    { text: "躺在床上刷手机到中午", value: "Z" },
+                    { text: "出门走走，假装在生活", value: "Y" },
+                    { text: "打扫卫生，整理房间", value: "J" }
+                ]
+            },
+            {
+                text: "看到朋友圈有人晒旅游照片，你的反应是？",
+                options: [
+                    { text: "点赞+评论：太羡慕了！", value: "M" },
+                    { text: "默默划过，心里酸一下", value: "N" },
+                    { text: "点个赞就走了，懒得看", value: "S" }
+                ]
+            },
+            {
+                text: "点外卖时，你通常会？",
+                options: [
+                    { text: "纠结半小时，最后选第一个", value: "J" },
+                    { text: "直接点收藏夹里的老几家", value: "G" },
+                    { text: "随便点，反正都差不多", value: "T" }
+                ]
+            },
+            {
+                text: "遇到不会的问题，你的第一反应是？",
+                options: [
+                    { text: "先搜一下百度/小红书", value: "K" },
+                    { text: "算了，这个问题不重要", value: "H" },
+                    { text: "问问身边懂的人", value: "Y" }
+                ]
+            },
+            {
+                text: "和朋友约好了出去玩，结果那天很不想动，你会？",
+                options: [
+                    { text: "找个借口鸽了", value: "G" },
+                    { text: "强迫自己出门，毕竟答应了", value: "Y" },
+                    { text: "提议改天再去", value: "J" }
+                ]
+            },
+            {
+                text: "看到一个人独自吃饭，你会觉得？",
+                options: [
+                    { text: "哇，好独立，好自由", value: "D" },
+                    { text: "哇，好可怜，没人陪", value: "A" },
+                    { text: "正常现象，我也经常这样", value: "T" }
+                ]
+            },
+            {
+                text: "在电梯里遇到不太熟的邻居，你会？",
+                options: [
+                    { text: "假装看手机，避免眼神接触", value: "S" },
+                    { text: "硬着头皮打个招呼", value: "Y" },
+                    { text: "看情况，对方先打招呼就回应", value: "N" }
+                ]
+            },
+            {
+                text: "如果你是一道菜，你觉得自己是？",
+                options: [
+                    { text: "蛋炒饭——普通但离不开", value: "C" },
+                    { text: "佛跳墙——一般人搞不定", value: "W" },
+                    { text: "泡面——简单快接还能填饱", value: "Z" }
+                ]
+            },
+            {
+text: "看到'内卷'这个词，你的感受是？",
+                options: [
+                    { text: "太真实了，狠狠中枪", value: "N" },
+                    { text: "什么卷？我只想躺平", value: "T" },
+                    { text: "偶尔卷一下也无妨", value: "Y" }
+                ]
+            },
+            {
+                text: "你的聊天记录里出现最多的词是？",
+                options: [
+                    { text: "哈哈哈/笑死", value: "H" },
+                    { text: "收到/好的/OK", value: "G" },
+                    { text: "对方发什么我就回什么", value: "N" }
+                ]
+            },
+            {
+                text: "有人在你面前说另一个人的坏话，你会？",
+                options: [
+                    { text: "跟着附和几句", value: "C" },
+                    { text: "笑笑不说话，心里记下", value: "D" },
+                    { text: "转移话题，不参与", value: "S" }
+                ]
+            },
+            {
+                text: "买新手机后，你会？",
+                options: [
+                    { text: "先把所有App更新到最新", value: "K" },
+                    { text: "用到卡得受不了才换", value: "J" },
+                    { text: "无所谓能用就行", value: "T" }
+                ]
+            },
+            {
+                text: "排队的时候突然有个人插队到你前面，你会？",
+                options: [
+                    { text: "内心愤怒但假装没看见", value: "S" },
+                    { text: "小声提醒：这位同学，请排队", value: "Y" },
+                    { text: "忍了，反正也不着急", value: "Z" }
+                ]
+            },
+            {
+                text: "晚上失眠的时候，你通常在想？",
+                options: [
+                    { text: "今天什么都没干，明天要完", value: "N" },
+                    { text: "想明天早饭吃什么", value: "Z" },
+                    { text: "脑子一片空白，就是睡不着", value: "T" }
+                ]
+            },
+            {
+                text: "你去KTV通常的状态是？",
+                options: [
+                    { text: "一直唱歌，掌控麦克风", value: "W" },
+                    { text: "坐在角落给人鼓掌", value: "S" },
+                    { text: "偶尔唱一首，大多数时候听", value: "N" }
+                ]
+            },
+            {
+                text: "被拉进一个全是陌生人的群，你会？",
+                options: [
+                    { text: "先潜水观察一下", value: "D" },
+                    { text: "主动打个招呼入乡随俗", value: "Y" },
+                    { text: "设为免打扰，需要时再看", value: "Z" }
+                ]
+            },
+            {
+                text: "你觉得自己更像是？",
+                options: [
+                    { text: "朋友圈里的气氛组", value: "H" },
+                    { text: "默默点赞的工具人", value: "D" },
+                    { text: "评论区里的怼怼", value: "C" }
+                ]
+            },
+            {
+                text: "看到一条让你很生气的新闻，你会？",
+                options: [
+                    { text: "发条朋友圈骂一骂", value: "C" },
+                    { text: "愤怒30秒，然后刷别的", value: "T" },
+                    { text: "转发给朋友一起吐槽", value: "H" }
+                ]
+            },
+            {
+                text: "如果你要给自己的外貌打分（10分制），你会打？",
+                options: [
+                    { text: "6分——普通人水平", value: "N" },
+                    { text: "8分——主要是气质加分", value: "W" },
+                    { text: "看心情，分数不定", value: "T" }
+                ]
+            },
+            {
+                text: "你更愿意用哪种动物形容自己？",
+                options: [
+                    { text: "猫——独立、傲娇、懒得动", value: "M" },
+                    { text: "狗——热情、忠诚、爱社交", value: "Y" },
+                    { text: "乌龟——慢悠悠的，但很稳", value: "J" }
+                ]
+            },
+            {
+                text: "打游戏时，你是哪种玩家？",
+                options: [
+                    { text: "氪金玩家——用钱解决一切", value: "K" },
+                    { text: "白嫖玩家——零充值也能玩", value: "J" },
+                    { text: "晕游戏——下了删删了下", value: "Z" }
+                ]
+            },
+            {
+                text: "遇到喜欢的人，你的反应通常是？",
+                options: [
+                    { text: "表面冷静，内心已经演完一生", value: "D" },
+                    { text: "各种暗示，等对方先表白", value: "S" },
+                    { text: "直接上去要联系方式", value: "Y" }
+                ]
+            },
+            {
+                text: "你的微信好友数量大概在？",
+                options: [
+                    { text: "200人以内，都是真朋友", value: "C" },
+                    { text: "500+，一半都不认识", value: "G" },
+                    { text: "没数过，反正够用", value: "T" }
+                ]
+            },
+            {
+                text: "吃火锅时，你通常是？",
+                options: [
+                    { text: "第一个动筷子的人", value: "W" },
+                    { text: "等别人涮好了再吃", value: "S" },
+                    { text: "一边吃一边给大家涮", value: "Y" }
+                ]
+            },
+            {
+                text: "你觉得自己最大的优点是？",
+                options: [
+                    { text: "善良、脾气好", value: "C" },
+                    { text: "看得开、不计较", value: "T" },
+                    { text: "认真、负责、靠谱", value: "J" }
+                ]
+            },
+            {
+                text: "周末的你，更接近哪种状态？",
+                options: [
+                    { text: "死猪躺——在床上躺到天荒地老", value: "Z" },
+                    { text: "陀螺人——约这个约那个停不下来", value: "Y" },
+                    { text: "充电人——学习提升自己", value: "K" }
+                ]
+            },
+            {
+                text: "听到'学历重要还是能力重要'这个话题，你觉得？",
+                options: [
+                    { text: "都重要，但学历是敲门砖", value: "K" },
+                    { text: "能力重要，学历只是面子", value: "T" },
+                    { text: "看情况，具体问题具体分析", value: "N" }
+                ]
+            },
+            {
+                text: "最后一道题！如果你中彩票了，你会？",
+                options: [
+                    { text: "先辞职，然后环游世界", value: "W" },
+                    { text: "存银行，继续上班低调做人", value: "J" },
+                    { text: "分给家人，然后正常生活", value: "C" }
+                ]
+            }
+        ];
+
+        // 人格类型数据
+        const personalityTypes = {
+            "SSCC": { name: "躺平大师", desc: "你是一个深谙躺平之道的高人，嘴上说着摆烂，身体却很诚实地刷完了所有社交媒体。你的生活哲学是：能躺着绝不坐着，能不动脑绝不费神。你是朋友圈里的潜水冠军，点赞数量却永远和他的付出不成正比。" },
+            "YYWW": { name: "卷王之王", desc: "你是一台永不停歇的内卷机器，永远在奔跑，永远在焦虑。你可能是朋友圈里最晚睡的人，也可能是早上第一个到公司的人。你的人生信条是：只要卷不死，就往死里卷。但你真的快乐吗？呵呵。" },
+            "HHMM": { name: "社交天花板", desc: "你是人群中的小太阳，走到哪里都是焦点。你认识的人比你妈通讯录里的联系人还多。但问题来了：这么多朋友，你上次借钱周转找的是谁来着？呵呵，社牛也有社恐的烦恼。" },
+            "KKJJ": { name: "人间清醒", desc: "你是一个冷静到可怕的人，任何事情都能用理性分析。你可能是朋友圈里的智囊团，也可能是让人无语的杠精。你的问题是：你这么清醒，怎么还是过不好这一生？" },
+            "ZZTT": { name: "佛系养生", desc: "你是一个与世无争的佛系青年/中年，对一切都保持着适当的距离。你的口头禅是：都行、可以、没关系。你的内心OS是：别烦我，我就想安静地当个废物。" },
+            "CCAA": { name: "情感垃圾桶", desc: "你是朋友圈里的知心姐姐/哥哥，永远在倾听，永远在安慰。但问题是：谁来倾听你？你可能是那个最会安慰别人，却没人知道你昨晚哭得稀里哗啦的人。" },
+            "DDSS": { name: "独行侠", desc: "你是那种可以一个人吃饭、一个人看电影、一个人做任何事的人。你享受孤独，但有时候也会在深夜感慨：为什么我这么独立？大概是因为没人依赖我吧，可怜。" },
+            "WWCC": { name: "魅力四射", desc: "你是那种自带光环的人，走到哪里都是c位。你可能有很多追求者，但你总觉得他们不够了解你。其实不是他们不了解你，是你也不了解你自己。" },
+            "NNYY": { name: "焦虑症晚期", desc: "你是朋友圈里最会未雨绸缪的人，永远在担心这个担心那个。晚上睡不着，白天困成狗。你的人生格言是：万一呢？是的，万一明天世界末日呢？" },
+            "TTZZ": { name: "咸鱼一条", desc: "你是那种人生已经到达谷底，所以往哪里走都是上坡的人。你的座右铭是：努力不一定成功，但不努力一定很舒服。你不是不努力，你只是选择了舒服。" },
+            "GGGG": { name: "工具人本精", desc: "你是朋友圈里的老好人，有求必应，有忙必帮。但你是否有想过：为什么大家有事第一个想到你，却从不请你吃饭？因为你是工具人呀，工具不需要回报的。" },
+            "HHHH": { name: "快乐傻子", desc: "你是朋友圈里的开心果，每天都乐呵呵的，好像从来都没有烦恼。但你的朋友不知道的是：你只是把眼泪藏起来了，谁还没个不开心的时候呢？" },
+            "KKKK": { name: "氪金大佬", desc: "你是一个信奉金钱万能的人，在你的世界观里，没有什么是钱解决不了的。如果有，那就是氪得不够多。但你也知道，真正用钱解决不了的问题，才是人生真正的难题。" },
+            "JJJJ": { name: "抠门艺术家", desc: "你是一个精打细算的人，每一分钱都要花在刀刃上。你的消费观是：该省省，该花花，理性消费。但在别人眼里，你可能就是铁公鸡转世。" },
+            "BBBB": { name: "摆烂达人", desc: "你是当代躺平文化的代言人，深刻诠释了什么叫'努力未必成功但不努力一定很舒服'。你的口头禅是：差不多得了，何必那么认真。你不是失败，你只是选择了另一条路——不卷之路。" },
+            "SSSS": { name: "幽灵选手", desc: "你是朋友圈里最神秘的存在，永远潜水，永远沉默。你的存在感低到即使你消失了三天，也不会有人发现。但其实你也在暗中观察着这个世界，只是不想说话而已。" },
+            "AAAA": { name: "讨好型人格", desc: "你是朋友圈里的好好先生/小姐，永远在照顾别人的感受，永远在说'好的''可以''没关系'。但你是否有想过：你自己在哪里？你自己想要的到底是什么？" },
+            "EEEE": { name: "情绪过山车", desc: "你是一个情绪起伏很大的人，前一秒还在哈哈大笑，后一秒就可能emo到谷底。你的朋友已经习惯了你的阴晴不定，但你是否习惯了这样的自己？" },
+            "QQQQ": { name: "问题少年", desc: "你是一个充满好奇心的人，永远在问为什么，永远在质疑一切。你可能是朋友圈里的抬杠冠军，但你也往往是看得最透彻的那个人。只是有时候，糊涂一点会更快乐。" },
+            "PPPP": { name: "完美主义", desc: "你是一个追求完美的人，做什么事都要做到最好。但你也因此活得很累，因为完美本身就是一个不可能完成的任务。你的问题是：放过自己，好吗？" },
+            "MMMM": { name: "吗喽一枚", desc: "你是一只可爱的吗喽（猴子），每天在工位上忙碌，却也不知道在忙些什么。你的生活状态是：忙忙碌碌，碌碌无为。但谁说平凡不是一种幸福呢？" },
+            "SSBB": { name: "草中之草", desc: "你是互联网原住民，玩梗高手，社交达人。你的网络用语比谁都溜，但在现实中却是个社恐。你活成了两种生物：网上的战神，现实的小丑。" },
+            "YYBB": { name: "卷中卷王", desc: "你是卷王中的卷王，王者中的王者。你不仅卷，还带着大家一起卷。你可能是朋友圈里最晚睡的人，也可能是最焦虑的人。但你不卷行吗？好像真的不行。" },
+            "ZZBB": { name: "死猪不怕烫", desc: "你是那种已经彻底放弃治疗的人，对一切都抱着爱咋咋地的态度。你是打工人中的极端分子：要么爆发，要么彻底躺平。很显然，你选择了后者。" },
+            "CCCC": { name: "超级粘人", desc: "你是那种离不开手机、离不开朋友、离不开热闹的人。你害怕孤独，害怕安静，害怕一个人。但你有没有想过：独处，才是真正认识自己的时候？" },
+            "XXXX": { name: "神秘人物", desc: "你是朋友圈里最神秘的存在，没有人真正了解你。你可能有很多面，每一面都不一样。你的朋友对你的评价通常是：搞不懂你。但其实你自己也搞不懂自己。" },
+            "FFFF": { name: "疯狂社牛", desc: "你是那种自来熟到可怕的人，和谁都能聊，和谁都能混熟。但你的问题可能是：交心朋友却很少。因为太快熟的人，往往也散得太快。" },
+            "LLLL": { name: "生活冒险家", desc: "你是朋友圈里的野王，喜欢到处浪，到处玩。你的生活永远充满新鲜感，但也因此很难安定下来。你可能是那种很难被抓住的人，永远在路上。" },
+            "DDDD": { name: "孤独患者", desc: "你是那种可以一个人做任何事的人，你习惯了孤独，也享受着孤独。但夜深人静的时候，你是否也会感慨：习惯了一个人，就再也习惯不了两个人了。" },
+            "UUUU": { name: "尤物本尤", desc: "恭喜你！你是那种万里挑一的存在，集美貌、才华、幽默于一身。你可能是朋友圈里的顶流，也可能是很多人暗恋的对象。但你是否有选择困难症？因为追你的人太多了！" }
+        };
+
+        // 十五维度
+        const dimensions = [
+            { name: "社交能力", color: "#ff6b6b" },
+            { name: "摆烂程度", color: "#ffd93d" },
+            { name: "焦虑水平", color: "#6bcb77" },
+            { name: "金钱观念", color: "#4d96ff" },
+            { name: "快乐指数", color: "#9b59b6" },
+            { name: "独立指数", color: "#1abc9c" },
+            { name: "社牛指数", color: "#e74c3c" },
+            { name: "佛系指数", color: "#3498db" },
+            { name: "内卷指数", color: "#e67e22" },
+            { name: "粘人程度", color: "#9b59b6" },
+            { name: "神秘指数", color: "#34495e" },
+            { name: "完美主义", color: "#16a085" },
+            { name: "情绪波动", color: "#e74c3c" },
+            { name: "现实程度", color: "#27ae60" },
+            { name: "自我认知", color: "#f39c12" }
+        ];
+
+        // 状态
+        let currentQuestion = 0;
+        let answers = [];
+
+        function startTest() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('testPage').style.display = 'flex';
+            currentQuestion = 0;
+            answers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('currentQ').textContent = currentQuestion;
+            document.getElementById('totalQ').textContent = questions.length;
+            document.getElementById('progressFill').style.width = ((currentQuestion) / questions.length * 100) + '%';
+            
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt.text;
+                div.onclick = () => selectOption(index);
+                optionsEl.appendChild(div);
+            });
+        }
+
+        function selectOption(index) {
+            answers.push(questions[currentQuestion].options[index].value);
+            
+            // 高亮选中
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) opt.classList.add('selected');
+            });
+
+            // 延迟后下一题
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 300);
+        }
+
+        function calculateResult() {
+            // 统计每个选项的次数
+            const counts = {};
+            answers.forEach(v => {
+                counts[v] = (counts[v] || 0) + 1;
+            });
+
+            // 取最多的4个字母组成主类型
+            const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            let mainType = '';
+            for (let i = 0; i < 4 && i < sorted.length; i++) {
+                mainType += sorted[i][0];
+            }
+            
+            // 如果不够4个字母，补齐
+            while (mainType.length < 4) {
+                mainType += sorted[mainType.length % sorted.length][0];
+            }
+            
+            return mainType;
+        }
+
+        function showResult() {
+            document.getElementById('testPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'flex';
+
+            const mainType = calculateResult();
+            const resultKey = mainType.substring(0, 4);
+            const result = personalityTypes[resultKey] || personalityTypes[Object.keys(personalityTypes)[Math.floor(Math.random() * Object.keys(personalityTypes).length)]];
+            const avatar = personalityAvatars[resultKey] || { icon: "star", color: "#f39c12" };
+            
+            // 计算匹配度 (随机70-99%)
+            const matchPercent = Math.floor(Math.random() * 30) + 70;
+            
+            // 渲染SVG图标
+            document.getElementById('resultAvatar').innerHTML = icons[avatar.icon](avatar.color);
+            document.getElementById('resultType').textContent = mainType;
+            document.getElementById('resultName').textContent = result.name;
+            document.getElementById('matchPercent').textContent = matchPercent + '%';
+            document.getElementById('resultNote').textContent = '系统备注：检测到你是' + result.name + '，建议保持现状，毕竟你都这样了。';
+
+            // 生成十五维度
+            const grid = document.getElementById('dimensionsGrid');
+            grid.innerHTML = '';
+            dimensions.forEach(dim => {
+                const score = Math.floor(Math.random() * 40) + 60; // 60-100
+                const item = document.createElement('div');
+                item.className = 'dimension-item';
+                item.innerHTML = `
+                    <div class="dimension-name">${dim.name}</div>
+                    <div class="dimension-bar"><div class="dimension-fill" style="width: ${score}%; background: ${dim.color}"></div></div>
+                    <div class="dimension-score">${score}%</div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        function restartTest() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('testPage').style.display = 'flex';
+            currentQuestion = 0;
+            answers = [];
+            showQuestion();
+        }
+
+        function goHome() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('testPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
